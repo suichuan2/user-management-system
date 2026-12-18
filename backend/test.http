@@ -1,0 +1,36 @@
+###1.测试新增用户
+POST http://127.0.0.1:8080/users
+Content-Type: application/json
+
+{
+  "name": "王五",
+  "age": 22
+}
+
+###2.测试修改用户
+PUT http://127.0.0.1:8080/users
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "王五",
+  "age": 999
+}
+
+###3.测试删除用户
+DELETE http://127.0.0.1:8080/users/1
+###4.测试登录接口
+POST http://127.0.0.1:8080/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+###5.尝试不登录直接查用户
+GET http://127.0.0.1:8080/users
+###6.尝试登录后查用户
+GET http://127.0.0.1:8080/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc5NjYxODA3MCwiZXhwIjoxNzk2NjIxNjcwfQ.d0I2sURByz-7NaHIRZ8c9K0c_7KuMDewG_LbMbOfTLw
+
