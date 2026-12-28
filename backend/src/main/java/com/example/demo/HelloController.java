@@ -9,7 +9,11 @@ import  java.util.List;
 public class HelloController {
     @Autowired
     private UserMapper userMapper;
+    private static final
+    org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder PASSWORD_ENCODER = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
 
+    @Autowired
+    private JwtUtil jwtUtil;
     @GetMapping("/hello")
     public String hello() {
         return "Hello World! 我是河北科技工程职业技术大学的学生！";
@@ -46,13 +50,14 @@ public class HelloController {
     @PostMapping("/login")
     public Result<String> login(@RequestBody User user) {
         com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<User> queryWrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<>();
-        queryWrapper.eq("username", user.getUsername()).eq("password", user.getPassword());
+        queryWrapper.eq("username", user.getUsername());
         User dbUser = userMapper.selectOne(queryWrapper);
         //2.判断有没有找到
-        if (dbUser == null) {
+        if (dbUser == null || !PASSWORD_ENCODER.matches(user.getPassword(), dbUser.getPassword())) {
             return Result.error(400, "用户不存在:账号或密码错误");
         }
-        String token = JwtUtil.generateToken(dbUser.getUsername());
+        //3.登录成功，生成token
+        String token = jwtUtil.generateToken(dbUser.getUsername());
         return Result.success(token);
 
     }
@@ -65,6 +70,9 @@ public class HelloController {
         if (userMapper.selectOne(queryWrapper) != null) {
             return Result.error(400, "用户已存在");
         }
+        //2.把明文密码加密再存数据库
+        user.setPassword(PASSWORD_ENCODER.encode(user.getPassword()));
+        //3.插入数据库
         userMapper.insert(user);
         return Result.success("注册成功");
     }

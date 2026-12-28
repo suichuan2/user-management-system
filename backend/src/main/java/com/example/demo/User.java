@@ -1,5 +1,7 @@
 package com.example.demo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 
@@ -10,6 +12,8 @@ public class User {
     private String name;
     private Integer age;
     private String username;
+    // 密码只允许写入，不允许读出
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     // MyBatis 实体必须有无参构造器，否则会用有参构造器按列顺序映射导致类型错位

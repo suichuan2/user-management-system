@@ -3,10 +3,15 @@ package com.example.demo;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+@Component
 public class JwtInterceptor implements HandlerInterceptor {
 
+    @Autowired
+    private JwtUtil jwtUtil;
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         // 1. 从请求头中获取 Token（通常前端会在 Header 里加一个 Authorization 字段）
@@ -27,7 +32,7 @@ public class JwtInterceptor implements HandlerInterceptor {
                 token = token.substring(7);
             }
 
-            Claims claims = JwtUtil.parseToken(token);
+            Claims claims = jwtUtil.parseToken(token);
             // 验证通过，把用户名存到 request 里，方便后面 Controller 可能会用到
             request.setAttribute("username", claims.getSubject());
             return true; // true 表示放行

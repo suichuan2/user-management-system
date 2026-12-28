@@ -1,35 +1,38 @@
 package com.example.demo;
 
-import  io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import java.security.Key;
 import java.util.Date;
 
-
+@Component
 public class JwtUtil {
-    //外挂密钥
-    private static  final String SECRET = "12345678901234567890123456789012";
-//过期时间
-    private static  final long EXPIRATION_TIME = 3600_000;//1小时
 
-    //生成token
-    public static String generateToken(String username) {
-        Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + EXPIRATION_TIME);
-        Key key = Keys.hmacShaKeyFor(SECRET.getBytes());
+    @Value("${jwt.secret}")
+    private String secret;
+
+    @Value("${jwt.expiration}")
+    private long expirationTime;
+
+    // 生成 Token
+    public String generateToken(String username) {
+        Key key = Keys.hmacShaKeyFor(secret.getBytes());
         return Jwts.builder()
                 .setSubject(username)
-                .setIssuedAt(now)// 签发时间
-                .setExpiration(expiryDate)// 过期时间
-                .signWith(key, SignatureAlgorithm.HS256)// 签名算法
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
+                .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
-    //解析token
-    public static Claims parseToken(String token) {
-        Key key = Keys.hmacShaKeyFor(SECRET.getBytes());
+
+    // 解析 Token
+    public Claims parseToken(String token) {
+        Key key = Keys.hmacShaKeyFor(secret.getBytes());
         return Jwts.parserBuilder()
                 .setSigningKey(key)
                 .build()
