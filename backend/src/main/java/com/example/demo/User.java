@@ -15,7 +15,11 @@ public class User {
     // 密码只允许写入，不允许读出
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+    //新加权限Role，用于判断用户权限
+    private String role;
 
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
     // MyBatis 实体必须有无参构造器，否则会用有参构造器按列顺序映射导致类型错位
     public User() {
     }

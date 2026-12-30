@@ -10,6 +10,7 @@ public class HelloController {
     @Autowired
     private UserMapper userMapper;
     private static final
+            // BCryptPasswordEncoder 是 Spring Security 提供的密码加密工具
     org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder PASSWORD_ENCODER = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
 
     @Autowired

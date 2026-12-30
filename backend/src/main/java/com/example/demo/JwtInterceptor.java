@@ -1,5 +1,6 @@
 package com.example.demo;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,8 +13,15 @@ public class JwtInterceptor implements HandlerInterceptor {
 
     @Autowired
     private JwtUtil jwtUtil;
+    @Autowired
+    private UserMapper userMapper;
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+
+        // 放行跨域预检请求
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
         // 1. 从请求头中获取 Token（通常前端会在 Header 里加一个 Authorization 字段）
         String token = request.getHeader("Authorization");
 
@@ -35,6 +43,19 @@ public class JwtInterceptor implements HandlerInterceptor {
             Claims claims = jwtUtil.parseToken(token);
             // 验证通过，把用户名存到 request 里，方便后面 Controller 可能会用到
             request.setAttribute("username", claims.getSubject());
+            // 4. 权限校验：普通用户不能 GET /users
+            String uri = request.getRequestURI();
+            if (uri.startsWith("/users") && "GET".equalsIgnoreCase(request.getMethod())) {
+                User dbUser = userMapper.selectOne(
+                        new QueryWrapper<User>().eq("username", claims.getSubject())
+                );
+                if (dbUser == null || !"admin".equals(dbUser.getRole())) {
+                    response.setStatus(403);
+                    response.setContentType("application/json;charset=utf-8");
+                    response.getWriter().write("{\"msg\":\"无权限获取用户列表\"}");
+                    return false;
+                }
+            }
             return true; // true 表示放行
 
         } catch (Exception e) {
